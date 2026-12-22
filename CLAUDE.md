@@ -62,3 +62,8 @@ Echo แบบข้อความ UTF-8 สองทาง ระหว่า�
 2. ทำทีละขั้น ทดสอบให้ผ่านก่อนไปขั้นต่อไป
 3. บอกตรง ๆ ถ้าส่วนไหนทำไม่ได้หรือยังไม่ได้ทดสอบ
 4. ถามก่อนติดตั้งอะไรลงเครื่องของผู้ใช้
+
+## คำสั่ง
+- เทสต์แกนกลาง: `cargo test` และเทสต์ mDNS จริง: `cargo test -- --ignored`
+- ตรวจโค้ด: `cargo fmt --check && cargo clippy --all-targets -- -D warnings`
+- แอปทดลอง: `cd experiments/android-clipboard && ./gradlew :app:assembleDebug :app:testDebugUnitTest`
