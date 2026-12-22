@@ -50,8 +50,8 @@ internal fun Bundle.summary(): String {
     if (!getBoolean("hasDescription")) return "อ่านไม่ได้ (คลิปบอร์ดว่างหรือถูกปฏิเสธ)"
     val age = "หลังก๊อป ${getLong("ageMs")} ms"
     if (getBoolean("sensitive")) return "ข้อความลับ ข้ามโดยไม่อ่าน ($age)"
+    if (getBoolean("own")) return "ข้อความที่ Loma เขียนเอง ข้าม (กันวนกลับ)"
     if (!getBoolean("hasClip")) return "เห็นข้อมูลกำกับแต่อ่านเนื้อหาไม่ได้"
     val chars = getInt("chars")
-    val match = if (containsKey("matches")) ", ตรงกัน=${getBoolean("matches")}" else ""
-    return if (chars < 0) "อ่านได้ แต่ไม่ใช่ข้อความ" else "อ่านได้ $chars ตัวอักษร ($age)$match"
+    return if (chars < 0) "อ่านได้ แต่ไม่ใช่ข้อความ" else "อ่านได้ $chars ตัวอักษร ($age)"
 }

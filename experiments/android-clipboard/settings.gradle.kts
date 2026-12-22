@@ -4,4 +4,4 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = "loma-clipboard-probe"
-include(":app", ":hidden-api")
+include(":app")

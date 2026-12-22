@@ -8,6 +8,7 @@ import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.os.PersistableBundle
+import android.provider.Settings
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -26,12 +27,11 @@ class MainActivity : Activity() {
         fun button(label: String, action: () -> Unit) =
             column.addView(Button(this).apply { text = label; setOnClickListener { action() } })
 
-        button("1. เชื่อม Shizuku") { probe.connect(ask = true) }
-        button("2. เขียนแล้วอ่านกลับ") { probe.roundTrip("ทดสอบหน้าแอป") }
-        button("3. เริ่มเฝ้าเบื้องหลัง") { WatchService.start(this) }
-        button("4. เขียนเบื้องหลังใน 10 วินาที") { probe.roundTrip("ทดสอบเบื้องหลัง", delaySeconds = 10) }
-        button("5. ก๊อปข้อความลับจำลอง") { copySensitive() }
-        button("หยุดเฝ้า") { WatchService.stop(this) }
+        button("1. เปิดบริการช่วยการเข้าถึง") { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+        button("2. เริ่มทำงานเบื้องหลัง") { WatchService.start(this) }
+        button("3. เขียนเบื้องหลังใน 10 วินาที") { probe.writeLater(10) }
+        button("4. ก๊อปข้อความลับจำลอง") { copySensitive() }
+        button("หยุดทำงานเบื้องหลัง") { WatchService.stop(this) }
         button("แชร์รายงาน") { share() }
         button("ล้างรายงาน") { probe.report.clear() }
         output = TextView(this).apply { textSize = 12f; setTextIsSelectable(true) }
@@ -60,7 +60,7 @@ class MainActivity : Activity() {
     }
 
     private fun copySensitive() {
-        val clip = ClipData.newPlainText("loma-probe", "not-a-real-secret")
+        val clip = ClipData.newPlainText("test", "not-a-real-secret")
         clip.description.extras = PersistableBundle().apply {
             putBoolean("android.content.extra.IS_SENSITIVE", true)
         }

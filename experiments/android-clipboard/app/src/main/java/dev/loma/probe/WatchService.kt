@@ -26,19 +26,18 @@ class WatchService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        val channel = NotificationChannel("watch", "เฝ้าคลิปบอร์ด", NotificationManager.IMPORTANCE_LOW)
+        val channel = NotificationChannel("watch", "ทำงานเบื้องหลัง", NotificationManager.IMPORTANCE_LOW)
         getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         val open = PendingIntent.getActivity(
             this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
         )
         val notification = Notification.Builder(this, "watch")
             .setSmallIcon(R.drawable.ic_probe)
-            .setContentTitle("Loma กำลังทดลองเฝ้าคลิปบอร์ด")
+            .setContentTitle("Loma กำลังทำงานเบื้องหลัง")
             .setContentIntent(open)
             .setOngoing(true)
             .build()
         startForeground(1, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
-        probe.setWatching(true)
         handler.postDelayed(heartbeat, HEARTBEAT_MS)
     }
 
@@ -50,7 +49,6 @@ class WatchService : Service() {
 
     override fun onDestroy() {
         handler.removeCallbacks(heartbeat)
-        probe.setWatching(false)
         super.onDestroy()
     }
 
