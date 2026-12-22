@@ -1,0 +1,5 @@
+<!-- กุญแจประจำเครื่องต้องไม่ถูกย้ายไปเครื่องอื่น -->
+<data-extraction-rules>
+    <cloud-backup><exclude domain="root" /><exclude domain="file" /></cloud-backup>
+    <device-transfer><exclude domain="root" /><exclude domain="file" /></device-transfer>
+</data-extraction-rules>

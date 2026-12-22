@@ -67,4 +67,5 @@ Echo แบบข้อความ UTF-8 สองทาง ระหว่า�
 - เทสต์แกนกลาง: `cargo test` และเทสต์ mDNS จริง: `cargo test -- --ignored`
 - เทสต์โปรแกรม Ubuntu กับ KWin จริง: `scripts/test-linux.sh` (ดูตัวแปรในไฟล์)
 - ตรวจโค้ด: `cargo fmt --check && cargo clippy --all-targets -- -D warnings`
+- แอป Android: `cd android && ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug` (ดู `docs/android.md`)
 - แอปทดลอง: `cd experiments/android-clipboard && ./gradlew :app:assembleDebug :app:testDebugUnitTest`

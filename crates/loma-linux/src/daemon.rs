@@ -1,17 +1,16 @@
 use std::{
     collections::BTreeSet,
-    io::ErrorKind,
     net::{Ipv4Addr, SocketAddr},
     sync::Arc,
     time::{Duration, Instant, SystemTime},
 };
 
 use anyhow::{Context, Result, anyhow};
-use loma_core::{Config, CopyOutcome, DeviceId, Error, Identity, Invite, Node, NodeEvent, Pod, Timings};
+use loma_core::{Config, CopyOutcome, DEFAULT_PORT, DeviceId, Error, Invite, Node, NodeEvent, Timings};
 use tokio::{
     net::UnixStream,
     signal::unix::{SignalKind, signal},
-    sync::{broadcast, mpsc},
+    sync::broadcast,
     time::interval,
 };
 use tracing::{info, warn};
@@ -22,15 +21,20 @@ use crate::{
     store::Store,
 };
 
-/// พอร์ตคงที่เพื่อให้ตั้งไฟร์วอลล์ได้
-const PORT: u16 = 47823;
-
 pub async fn run() -> Result<()> {
     let listener = Listener::bind().await?;
     let store = Store::open()?;
     let (clipboard, mut copies) = Clipboard::start()?;
     let name = rustix::system::uname().nodename().to_string_lossy().into_owned();
-    let (node, mut events) = start_node(store.identity()?, name.clone(), store.pod()?).await?;
+    let config = Config {
+        identity: store.identity()?,
+        name: name.clone(),
+        pod: store.pod()?,
+        listen: SocketAddr::from((Ipv4Addr::UNSPECIFIED, DEFAULT_PORT)),
+        discovery: true,
+        timings: Timings::default(),
+    };
+    let (node, mut events) = Node::start(config).await.context("เปิดพอร์ตเครือข่ายไม่ได้")?;
     let node = Arc::new(node);
     let (paired, _) = broadcast::channel(4);
     info!("ready on port {}", node.local_addr().port());
@@ -83,24 +87,6 @@ pub async fn run() -> Result<()> {
             _ = terminate.recv() => return Ok(()),
             _ = tokio::signal::ctrl_c() => return Ok(()),
         }
-    }
-}
-
-async fn start_node(identity: Identity, name: String, pod: Pod) -> Result<(Node, mpsc::UnboundedReceiver<NodeEvent>)> {
-    let config = |port| Config {
-        identity: identity.clone(),
-        name: name.clone(),
-        pod: pod.clone(),
-        listen: SocketAddr::from((Ipv4Addr::UNSPECIFIED, port)),
-        discovery: true,
-        timings: Timings::default(),
-    };
-    match Node::start(config(PORT)).await {
-        Err(Error::Io(e)) if e.kind() == ErrorKind::AddrInUse => {
-            warn!("port {PORT} is in use, picking another one");
-            Ok(Node::start(config(0)).await?)
-        }
-        result => result.context("เปิดพอร์ตเครือข่ายไม่ได้"),
     }
 }
 
@@ -170,7 +156,7 @@ async fn answer(
         Request::Join { code } => {
             let invite = Invite::decode(&code).map_err(|_| anyhow!("รหัสจับคู่ไม่ถูกต้อง"))?;
             let id = node.join(&invite).await.map_err(|e| match e {
-                Error::Unreachable => anyhow!("ต่ออีกเครื่องไม่ได้ เช็กว่าอยู่ Wi-Fi เดียวกันและไฟร์วอลล์เปิดพอร์ต {PORT}"),
+                Error::Unreachable => anyhow!("ต่ออีกเครื่องไม่ได้ เช็กว่าอยู่ Wi-Fi เดียวกันและไฟร์วอลล์เปิดพอร์ต {DEFAULT_PORT}"),
                 e => anyhow!("จับคู่ไม่สำเร็จ รหัสอาจหมดอายุหรือถูกใช้แล้ว ({e})"),
             })?;
             Reply::Paired { name: peer_name(node, id) }
