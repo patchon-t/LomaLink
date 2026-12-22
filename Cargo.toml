@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/loma-core"]
+members = ["crates/loma-core", "crates/loma-linux"]
 
 [workspace.package]
 edition = "2024"

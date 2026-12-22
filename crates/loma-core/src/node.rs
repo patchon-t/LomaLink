@@ -75,6 +75,8 @@ pub enum NodeEvent {
     },
     /// ให้บันทึกรายชื่อนี้ลงเครื่อง
     PodChanged(Pod),
+    /// มีเครื่องใช้ QR ของเราจับคู่สำเร็จ
+    Paired(DeviceId),
     Connected(DeviceId),
     Disconnected(DeviceId),
 }
@@ -293,6 +295,9 @@ impl Shared {
         }
         if state.pod.upsert(peer) {
             self.emit(NodeEvent::PodChanged(state.pod.clone()));
+        }
+        if matches!(role, Role::Hosting(_)) {
+            self.emit(NodeEvent::Paired(id));
         }
         let (outbox, inbox) = mpsc::channel(OUTBOX);
         if let Some(event) = state.echo.latest() {

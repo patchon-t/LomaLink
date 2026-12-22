@@ -86,6 +86,7 @@ async fn pair() -> (Device, Device) {
     let (mut a, mut b) = (device("127.0.0.1").await, device("127.0.0.1").await);
     let invite = Invite::decode(&a.node.invite().unwrap().encode()).unwrap();
     assert_eq!(b.node.join(&invite).await.unwrap(), a.node.id());
+    a.until(NodeEvent::Paired(b.node.id())).await;
     a.until(NodeEvent::Connected(b.node.id())).await;
     b.until(NodeEvent::Connected(a.node.id())).await;
     (a, b)
