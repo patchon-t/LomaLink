@@ -27,6 +27,9 @@ use crate::{
     unix_ms,
 };
 
+/// พอร์ตคงที่เพื่อให้ตั้งไฟร์วอลล์ได้
+pub const DEFAULT_PORT: u16 = 47823;
+
 const MAX_PENDING_HANDSHAKES: usize = 16;
 const MAX_LINKS_PER_PEER: usize = 4;
 const OUTBOX: usize = 32;
@@ -60,6 +63,7 @@ pub struct Config {
     pub identity: Identity,
     pub name: String,
     pub pod: Pod,
+    /// ถ้าพอร์ตนี้ไม่ว่างจะเลือกพอร์ตอื่นให้
     pub listen: SocketAddr,
     /// เปิด mDNS
     pub discovery: bool,
@@ -128,7 +132,13 @@ pub struct Node {
 
 impl Node {
     pub async fn start(config: Config) -> Result<(Self, mpsc::UnboundedReceiver<NodeEvent>)> {
-        let listener = TcpListener::bind(config.listen).await?;
+        let listener = match TcpListener::bind(config.listen).await {
+            Err(e) if e.kind() == std::io::ErrorKind::AddrInUse => {
+                warn!("port {} is in use, picking another one", config.listen.port());
+                TcpListener::bind(SocketAddr::new(config.listen.ip(), 0)).await?
+            }
+            result => result?,
+        };
         let addr = listener.local_addr()?;
         let (events, receiver) = mpsc::unbounded_channel();
         let me = config.identity.id();

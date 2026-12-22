@@ -15,7 +15,7 @@ pub use echo::{CopyOutcome, MAX_TEXT_BYTES};
 pub use identity::{DeviceId, Identity};
 pub use invite::Invite;
 pub use message::ClipText;
-pub use node::{Config, Node, NodeEvent, Timings};
+pub use node::{Config, DEFAULT_PORT, Node, NodeEvent, Timings};
 pub use pod::{Peer, Pod};
 
 #[derive(Debug, thiserror::Error)]

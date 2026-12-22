@@ -1,0 +1,8 @@
+<resources>
+    <style name="Loma" parent="@android:style/Theme.DeviceDefault.DayNight">
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionBar">false</item>
+    </style>
+    <style name="Transparent" parent="@android:style/Theme.Translucent.NoTitleBar" />
+    <color name="icon_background">#0B4F6C</color>
+</resources>
