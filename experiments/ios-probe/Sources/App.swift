@@ -8,6 +8,8 @@ struct LomaProbeApp: App {
     var body: some Scene {
         WindowGroup { Home(loma: .shared) }
             .onChange(of: phase, initial: true) { _, now in
+                // เทสต์รันอยู่ในแอปนี้ ถ้าหน้าจอเชื่อมต่อค้างไว้จะวัดคำสั่งลัดจากสภาพปิดไม่ได้
+                guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
                 if now == .active, !opened {
                     opened = (try? Loma.shared.open()) != nil
                 } else if now == .background, opened {
