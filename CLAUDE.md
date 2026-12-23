@@ -56,6 +56,7 @@ Echo แบบข้อความ UTF-8 สองทาง ระหว่า�
 - `crates/loma-core` แกนกลาง, `crates/loma-ffi` ตัวเชื่อม Kotlin (uniffi), `crates/loma-linux` โปรแกรม Ubuntu
 - `android/` แอป Kotlin
 - `experiments/android-clipboard/` แอปทดลองอ่านคลิปบอร์ดเบื้องหลัง
+- `experiments/ios-probe/` แอปทดลอง iOS ยังไม่อยู่ในรุ่น 0.1
 
 ## วิธีทำงาน
 1. ลำดับ: ทดลองคลิปบอร์ด Android -> แกนกลาง -> โปรแกรม Ubuntu -> แอป Android
@@ -69,3 +70,4 @@ Echo แบบข้อความ UTF-8 สองทาง ระหว่า�
 - ตรวจโค้ด: `cargo fmt --check && cargo clippy --all-targets -- -D warnings`
 - แอป Android: `cd android && ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug` (ดู `docs/android.md`)
 - แอปทดลอง: `cd experiments/android-clipboard && ./gradlew :app:assembleDebug :app:testDebugUnitTest`
+- แอปทดลอง iOS: ต้องใช้ macOS จึงเทสต์ผ่าน GitHub Actions เมื่อเปิด PR (`experiments/ios-probe`, ผลอยู่ใน `docs/ios-probe-results.md`)
