@@ -79,7 +79,8 @@ impl LomaNode {
             name,
             pod: if pod.is_empty() { Pod::default() } else { Pod::from_bytes(&pod).map_err(|_| LomaError::Damaged)? },
             listen: SocketAddr::from((Ipv4Addr::UNSPECIFIED, DEFAULT_PORT)),
-            discovery: true,
+            // iOS ให้ใช้ multicast ได้เฉพาะแอปที่ Apple อนุญาต จึงต่อหาที่อยู่ล่าสุดแทน
+            discovery: !cfg!(target_os = "ios"),
             timings: Timings::default(),
         };
         let runtime = tokio::runtime::Builder::new_multi_thread()
