@@ -16,7 +16,12 @@ jobs:
         shell: bash
         working-directory: experiments/ios-probe
     steps:
-      - uses: actions/checkout@v5
+      # repo นี้ใช้ SHA-256 ซึ่ง actions/checkout ดึงไม่ได้ ส่วน git clone ตรวจรูปแบบให้เอง
+      - name: Checkout
+        working-directory: .
+        env:
+          BRANCH: ${{ github.head_ref }}
+        run: git clone -q --depth 1 --branch "$BRANCH" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" .
       - name: Build core
         run: |
           rustup update stable --no-self-update && rustup default stable
